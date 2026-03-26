@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitChoice | Premium Wellness</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f8f9fa;
+            --glass: rgba(255, 255, 255, 0.8);
+            --primary: #4a7c59; /* Sage Green */
+            --secondary: #84a59d;
+            --text: #2d3436;
+            --accent: #f28482;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            color: var(--text);
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-shell {
+            max-width: 900px;
+            width: 100%;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        header { text-align: center; margin-bottom: 50px; }
+        h1 { font-weight: 300; letter-spacing: -1px; font-size: 2.5rem; margin: 0; }
+        h1 span { font-weight: 600; color: var(--primary); }
+        p.subtitle { opacity: 0.6; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px; }
+
+        /* Minimalist Navigation */
+        .nav-pills {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            padding: 12px 24px;
+            border: none;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .pill:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.06); }
+        .pill.active { background: var(--primary); color: white; }
+
+        /* Content Area */
+        .content-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+            display: none;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .hero-action {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .btn-main {
+            background: var(--text);
+            color: white;
+            padding: 18px 40px;
+            border-radius: 15px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .btn-main:hover { opacity: 0.9; }
+
+        /* Grid Layout */
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        .column h3 { font-weight: 600; font-size: 1.1rem; margin-bottom: 20px; opacity: 0.8; }
+        .item-list { list-style: none; padding: 0; }
+        .item-list li { 
+            padding: 12px 0; 
+            border-bottom: 1px solid rgba(0,0,0,0.03); 
+            font-size: 0.95rem; 
+            display: flex;
+            align-items: center;
+        }
+        .item-list li::before { content: "•"; color: var(--primary); margin-right: 10px; font-weight: bold; }
+
+        /* Random Result Styling */
+        #random-display {
+            margin-top: 20px;
+            padding: 25px;
+            background: var(--primary);
+            color: white;
+            border-radius: 20px;
+            text-align: center;
+            display: none;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <header>
+        <p class="subtitle">Personalized Wellness</p>
+        <h1>Fit<span>Choice</span></h1>
+    </header>
+
+    <nav class="nav-pills">
+        <button class="pill" onclick="showTab('breakfast', this)">Breakfast</button>
+        <button class="pill" onclick="showTab('lunch', this)">Lunch</button>
+        <button class="pill" onclick="showTab('dinner', this)">Dinner</button>
+        <button class="pill" onclick="showTab('snacks', this)">Snacks</button>
+    </nav>
+
+    <main id="main-content" class="content-card">
+        <div class="hero-action">
+            <button class="btn-main" onclick="generateChoice()">Decide My Meal</button>
+            <div id="random-display"></div>
+        </div>
+
+        <div class="grid">
+            <div class="column">
+                <h3>Selected Foods</h3>
+                <ul id="food-container" class="item-list"></ul>
+            </div>
+            <div class="column">
+                <h3>Selected Drinks</h3>
+                <ul id="drink-container" class="item-list"></ul>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    const data = {
+        breakfast: {
+            f: ["Boiled eggs", "Greek yogurt with berries", "Oatmeal with cinnamon", "Spinach smoothie", "Avocado toast", "Cottage cheese", "Protein pancake", "Chia pudding", "Fruit salad", "Veggie omelet"],
+            d: ["Water", "Black coffee", "Green tea", "Herbal tea", "Lemon water", "Almond milk", "Iced green tea", "Infused water", "Black tea", "Vegetable juice"]
+        },
+        lunch: {
+            f: ["Grilled chicken salad", "Grilled fish", "Tuna salad", "Quinoa & veggies", "Lentil soup", "Turkey wrap", "Tofu & veggies", "Light egg salad", "Zucchini noodles", "Veggie stir-fry"],
+            d: ["Water", "Iced herbal tea", "Lemon water", "Black coffee", "Green tea", "Coconut water", "Veggie juice", "Sparkling water", "Citrus water", "Protein shake"]
+        },
+        dinner: {
+            f: ["Baked chicken", "Grilled fish", "Vegetable soup", "Lettuce wraps", "Marinara zoodles", "Grilled shrimp", "Tofu stir-fry", "Bean salad", "Cauliflower rice", "Spinach omelet"],
+            d: ["Water", "Herbal tea", "Lemon water", "Green tea", "Black coffee", "Almond milk", "Iced tea", "Sparkling water", "Mint water", "Protein shake"]
+        },
+        snacks: {
+            f: ["Carrots & hummus", "Apple slices", "Handful of almonds", "Rice cakes", "Greek yogurt", "Hard-boiled egg", "Celery sticks", "Air-popped popcorn", "Protein bar", "Berries"],
+            d: ["Water", "Herbal tea", "Green tea", "Lemon water", "Black coffee", "Almond milk", "Veggie juice", "Infused water", "Iced tea", "Protein shake"]
+        }
+    };
+
+    let activeKey = '';
+
+    function showTab(key, btn) {
+        activeKey = key;
+        document.getElementById('main-content').style.display = 'block';
+        document.getElementById('random-display').style.display = 'none';
+        
+        // Update Buttons
+        document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+
+        // Update Lists
+        const fList = document.getElementById('food-container');
+        const dList = document.getElementById('drink-container');
+        
+        fList.innerHTML = data[key].f.map(i => `<li>${i}</li>`).join('');
+        dList.innerHTML = data[key].d.map(i => `<li>${i}</li>`).join('');
+    }
+
+    function generateChoice() {
+        const foods = data[activeKey].f;
+        const drinks = data[activeKey].d;
+        const res = document.getElementById('random-display');
+        
+        const f = foods[Math.floor(Math.random() * foods.length)];
+        const d = drinks[Math.floor(Math.random() * drinks.length)];
+
+        res.innerHTML = `<small>RECOMMENDED PAIRING</small><br><strong>${f}</strong> + <strong>${d}</strong>`;
+        res.style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
